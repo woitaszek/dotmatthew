@@ -45,7 +45,9 @@ for Windows and WSL using 1Password as the SSH agent.
    SSH key held in the agent.
 
 4. Git Credential Manager on Windows handles HTTPS authentication
-   for both Windows Git and WSL Git.
+   for both Windows Git and WSL Git. WSL uses a wrapper that checks
+   `Git/mingw64/bin`, `Git/ucrt64/bin`, `Git/clangarm64/bin`, and `Git/cmd`
+   for `git-credential-manager.exe` at invocation time.
 
 5. SSH keys are managed by 1Password's agent. On machines with
    file-based keys in `C:\Users\<user>\.ssh\`, the installer
@@ -72,6 +74,7 @@ ssh-git/
 │   ├── gitconfig.template           # Windows .gitconfig
 │   └── ssh-config.template          # Windows .ssh/config header
 └── wsl/
+    ├── git-credential-manager-wrapper.sh # WSL GCM locator
     └── gitconfig.template           # WSL .gitconfig
 ```
 
@@ -134,6 +137,9 @@ git config --global user.signingkey   # should show your public key
 
 # Check SSH agent (keys served by 1Password)
 ssh-add -l
+
+# Check WSL credential helper discovery (does not access credentials)
+~/.ssh/git-credential-manager-wrapper.sh --version
 
 # Test commit signing
 cd /tmp && git init test-sign && cd test-sign

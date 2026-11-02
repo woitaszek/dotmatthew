@@ -43,7 +43,7 @@
 # ── Credentials ─────────────────────────────────────────────────────────────
 # Uses a wrapper script that probes known Git-for-Windows install
 # locations, since Windows/Git updates can move git-credential-manager.exe
-# between architecture-specific folders (mingw64 vs clangarm64).
+# between runtime/architecture folders (mingw64, ucrt64, or clangarm64).
 
 [credential]
   helper = {{HOME}}/.ssh/git-credential-manager-wrapper.sh
