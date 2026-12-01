@@ -59,14 +59,20 @@ fi
 # Development tools - Python
 # -------------------------------------
 
-# pyenv (Python version manager)
-if [ -d "$HOME/.pyenv" ]; then
-    export PYENV_ROOT="$HOME/.pyenv"
-    [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-    eval "$(pyenv init - bash)"
-fi
+# pyenv: intentionally disabled (removed 2026-11). Do not re-enable.
+# uv owns Python here. pyenv and uv both read .python-version, but pyenv can
+# only use versions it installed itself. In uv-pinned repos (e.g. 3.13.14,
+# 3.14) its shims failed with "version not installed", and python3 silently
+# fell back to the system 3.10. Its global site-packages also shadowed
+# project tools such as ruff in VS Code.
+# if [ -d "$HOME/.pyenv" ]; then
+#     export PYENV_ROOT="$HOME/.pyenv"
+#     [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+#     eval "$(pyenv init - bash)"
+# fi
 
-# uv (Python package manager)
+# uv (Python versions, tools and project environments; also provides the
+# default python/python3 via `uv python install 3.12 --default`)
 if [ -f "$HOME/.local/bin/env" ]; then
     . "$HOME/.local/bin/env"
 fi
