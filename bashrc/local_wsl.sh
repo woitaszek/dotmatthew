@@ -79,6 +79,36 @@ fi
 
 
 # -------------------------------------
+# Development tools - .NET
+# -------------------------------------
+
+if [ -x "$HOME/.dotnet/dotnet" ]; then
+    export DOTNET_ROOT="$HOME/.dotnet"
+fi
+
+
+# -------------------------------------
+# Development tools - Go
+# -------------------------------------
+
+# Microsoft Go: pointer only, pinned to match the upstream Go version. Keep it
+# off PATH; `go` stays upstream and `msgo` runs Microsoft Go. Upgrade both together.
+if [ -x "$HOME/.local/share/microsoft-go/1.26.11-1/bin/go" ]; then
+    export MSGO_ROOT="$HOME/.local/share/microsoft-go/1.26.11-1"
+fi
+
+
+# -------------------------------------
+# Development tools - Java
+# -------------------------------------
+
+# JDK 21 for local Spark (Fabric Runtime 2.0 parity); JDK 11 is also installed
+if [ -d /usr/lib/jvm/java-21-openjdk-arm64 ]; then
+    export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-arm64
+fi
+
+
+# -------------------------------------
 # Development tools - Node.js
 # -------------------------------------
 
