@@ -32,7 +32,7 @@ alias gitgraph="git log --pretty=format:'%C(yellow)%h %Cred%ad %Cblue%an%Cgreen%
 export ACK_OPTIONS="--flush --color" # --passthru needed only for tailing
 
 function djangotail() {
-    tail -n -20 -f $@ | \
+    tail -n -20 -f "$@" | \
     ack --passthru --color-match="green" "celery:" | \
     ack --passthru --color-match="blue" " DEBUG.*" | \
     ack --passthru --color-match="yellow" " WARN.*" | \
@@ -43,7 +43,7 @@ function djangotail() {
 }
 
 function nginxtail() {
-    tail -n -20 -f $@ | \
+    tail -n -20 -f "$@" | \
     ack --passthru --color-match "green"  "(GET|POST|HEAD).* HTTP/1.1\" 2.. " | \
     ack --passthru --color-match "blue"   "(GET|POST|HEAD).* HTTP/1.1\" 3.. " | \
     ack --passthru --color-match="yellow" "(GET|POST|HEAD).* HTTP/1.1\" 4.. " | \
