@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Clean zsh history by removing command stanzas that contain 'python heredocs."""
 
+import os
 import sys
+from pathlib import Path
 
 def parse_zsh_history(filename):
     """Parse zsh history handling multi-line commands with backslash continuations."""
@@ -46,10 +48,20 @@ def filter_python_commands(commands):
     
     return filtered, removed_count
 
+def default_history_file():
+    """Use an explicit argument, then $HISTFILE, then ~/.zsh_history."""
+    if len(sys.argv) > 1:
+        return Path(sys.argv[1]).expanduser()
+    if os.environ.get("HISTFILE"):
+        return Path(os.environ["HISTFILE"]).expanduser()
+    return Path.home() / ".zsh_history"
+
 def main():
-    input_file = "/Users/matthew/.zsh_history"
-    output_file = "/Users/matthew/.zsh_history.new"
-    backup_file = "/Users/matthew/.zsh_history.backup"
+    input_file = default_history_file()
+    if not input_file.is_file():
+        sys.exit(f"History file not found: {input_file}\nUsage: {Path(sys.argv[0]).name} [HISTORY_FILE]")
+    output_file = input_file.with_name(input_file.name + ".new")
+    backup_file = input_file.with_name(input_file.name + ".backup")
     
     print(f"Parsing {input_file}...")
     commands = parse_zsh_history(input_file)
