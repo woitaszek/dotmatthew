@@ -8,9 +8,12 @@ machine it is running on. This is useful when operating behind an
 enterprise-grade NAT or firewall that may use multiple public IP addresses.
 """
 
-import requests
-import time
 import sys
+import time
+import urllib.request
+
+# Some services reject urllib's default "Python-urllib" User-Agent.
+USER_AGENT = "ipdetect/1.0"
 
 def get_public_ips():
     """
@@ -35,17 +38,17 @@ def get_public_ips():
 
             try:
                 print(f"\033[90mTrying {service}...\033[0m ", file=sys.stderr, end="")
-                response = requests.get(service, timeout=2)
+                request = urllib.request.Request(service, headers={"User-Agent": USER_AGENT})
+                with urllib.request.urlopen(request, timeout=2) as response:
+                    if response.status == 200:
+                        result = response.read().decode().strip()
+                        if result in public_ips:
+                            print(f"{result} \033[94m\u2713\033[0m", file=sys.stderr) # Blue checkmark
+                        else:
+                            print(f"{result} \033[92m\u2713\033[0m ", file=sys.stderr) # Green checkmark
+                        public_ips.add(result)
 
-                if response.status_code == 200:
-                    result = response.text.strip()
-                    if result in public_ips:
-                        print(f"{result} \033[94m\u2713\033[0m", file=sys.stderr) # Blue checkmark
-                    else:
-                        print(f"{result} \033[92m\u2713\033[0m ", file=sys.stderr) # Green checkmark
-                    public_ips.add(result)
-
-            except requests.RequestException:
+            except OSError:  # Network errors, timeouts and HTTP error responses
                 print(f"\033[91m\u2717\033[0m", file=sys.stderr) # Red X
 
             except Exception as e:
