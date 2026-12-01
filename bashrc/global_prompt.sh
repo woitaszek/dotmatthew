@@ -83,6 +83,22 @@ function matthew_prompt
     # (we format with an underline, where that matters!)
     export VENVSTR="\$(__mmvv_virtualenv \"\[\033[04m\]%s${NOCOLOR}\")"
 
+    # Add Azure CLI configuration if a non-default directory is selected
+    function __mmvv_azure_config() {
+        local azure_config_dir="${AZURE_CONFIG_DIR:-}"
+        while [[ "$azure_config_dir" == */ && "$azure_config_dir" != / ]]; do
+            azure_config_dir="${azure_config_dir%/}"
+        done
+        if [[ -z "$azure_config_dir" || "$azure_config_dir" == "${HOME%/}/.azure" ]]; then
+            return
+        fi
+
+        local azure_config_name="${azure_config_dir##*/}"
+        printf ' az:%s' "${azure_config_name:-/}"
+    }
+    # Dark magenta; defer the lookup so export/unset changes appear at the next prompt
+    local AZURESTR="\[\033[0;35m\]\$(__mmvv_azure_config)${NOCOLOR}"
+
 
     # Add __git_ps1 if available
     type -t __git_ps1 > /dev/null
@@ -111,7 +127,7 @@ function matthew_prompt
 
     # Create the general prompt, and set the command to choose between a
     # good (return = 0) and bad (return != nonzero) version.
-    PROMPT_CONTENT="${TITLESTR}${TIMESTR} ${HISTSTR}${WARNSTR} [${USERSTR}@${HOSTSTR} ${DIRSTR}${VENVSTR}${GITSTR}]"
+    PROMPT_CONTENT="${TITLESTR}${TIMESTR} ${HISTSTR}${WARNSTR}${AZURESTR} [${USERSTR}@${HOSTSTR} ${DIRSTR}${VENVSTR}${GITSTR}]"
     PROMPT_GOOD="${PROMPT_CONTENT}\$ "
     PROMPT_BAD="${PROMPT_CONTENT}\[\033[0;31m\]\$${NOCOLOR} "
     export PROMPT_COMMAND='_RET=$?; history -a; [ $_RET = 0 ] && PS1=$PROMPT_GOOD || PS1=$PROMPT_BAD'
