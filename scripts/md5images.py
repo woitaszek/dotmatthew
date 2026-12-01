@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 #
 # Matthew's archive sparseimage management script
@@ -24,7 +24,7 @@ import datetime
 
 # Get the current operational path
 pwd = os.path.abspath(os.getcwd())
-print "Scanning %s..." % (pwd)
+print("Scanning %s..." % (pwd))
 
 # Process every .sparseimage file
 for filename in os.listdir(pwd):
@@ -45,16 +45,17 @@ for filename in os.listdir(pwd):
         old_datestr = splits[1]
         old_md5sum = splits[2]
         
-    print "Found file:    %s" % (filename)
-    print "   Title:      %s" % (title)
-    print "   Old date:   %s" % (old_datestr)
-    print "   Old md5sum: %s" % (old_md5sum)
+    print("Found file:    %s" % (filename))
+    print("   Title:      %s" % (title))
+    print("   Old date:   %s" % (old_datestr))
+    print("   Old md5sum: %s" % (old_md5sum))
     
     # Skip volumes that are open (this depends on the volume name being the title)
-    volumes = os.listdir("/Volumes")
+    # /Volumes only exists on macOS; elsewhere there are no mounted images to skip.
+    volumes = os.listdir("/Volumes") if os.path.isdir("/Volumes") else []
     if title in volumes:
-        print "** This volume is open, skipping."
-        print
+        print("** This volume is open, skipping.")
+        print()
         continue
     
     # Calcuate the md5sum
@@ -76,26 +77,26 @@ for filename in os.listdir(pwd):
         if mb_count == 1024:
             sys.stdout.write(".")
             sys.stdout.flush()
-            count = 0
-    print
+            mb_count = 0
+    print()
     
     new_md5sum = md5.hexdigest()
     f.close()
-    print "   New md5sum: %s" % (new_md5sum)
+    print("   New md5sum: %s" % (new_md5sum))
     
     if old_md5sum == new_md5sum:
-        print "   No changes"
-        print
+        print("   No changes")
+        print()
         continue
     
     # The file changed, rename it
     new_datestr = datetime.datetime.now().strftime("%Y%m%d")
-    print "   New date:   %s" % (new_datestr)
+    print("   New date:   %s" % (new_datestr))
     new_filename = "%s_%s_%s.sparseimage" % (title, new_datestr, new_md5sum)
-    print "   Renaming:   %s" % (new_filename)
+    print("   Renaming:   %s" % (new_filename))
     os.rename(filename, new_filename)
     
-    print
+    print()
     
 
 
