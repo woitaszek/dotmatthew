@@ -11,7 +11,7 @@ powershell/
 │   ├── install-1-bootstrap.sh   # Phase 1: macOS prereq installer (Homebrew)
 │   ├── install-2-profile.ps1    # Phase 2: configure PowerShell profile (cross-platform)
 │   ├── install-3-apps.ps1       # Phase 3: app installs via winget (Windows only)
-│   └── install-4-system.ps1     # Phase 4: system config requiring Admin (WSL, Defender)
+│   └── install-4-system.ps1     # Phase 4: WSL, shared modules, optional Defender config (Admin)
 ├── profile/
 │   ├── global.ps1       # Shared profile: OMP prompt, aliases, PATH
 │   └── local_*.ps1      # Per-machine overrides (optional)
@@ -98,7 +98,52 @@ Open PowerShell **as Administrator**, then run:
 This configures:
 
 - Windows Subsystem for Linux (WSL)
-- Defender exclusions for dev folders (`~/dev`, `~/.venvs`, `\\wsl$`, Docker)
+- CompletionPredictor and Azure PowerShell (`Az`), installed for all users
+- Optional Defender exclusions for dev folders (commented out by default; consider a Dev Drive instead)
+
+The script does not register repositories or change their trust settings. Module
+installation uses the existing PowerShellGet repository configuration. On managed
+computers, keep the company-provided sources rather than adding PSGallery to work
+around an installation error.
+
+### Updating Azure PowerShell (Admin)
+
+The shared modules require administrator rights to update. Open a fresh
+**PowerShell 7 as Administrator**, then inspect the configured repositories:
+
+```powershell
+Get-PSRepository | Select-Object Name, SourceLocation, InstallationPolicy
+```
+
+Choose the approved repository by its **Name**, not its URL. For example, if
+`azure-powershell` is listed:
+
+```powershell
+$repository = 'azure-powershell' # Replace with the approved registered name
+Find-Module -Name Az -Repository $repository |
+    Select-Object Name, Version
+```
+
+Review the available version before installing, especially for major-version
+changes. To install it for all users:
+
+```powershell
+Install-Module -Name Az -Repository $repository -Scope AllUsers -Force
+```
+
+Using `Install-Module` with an explicit repository also handles existing installs
+whose saved repository metadata still points to an old source. If `Update-Module`
+reports that a repository URL cannot be found, this avoids following that stale
+metadata without changing repository configuration.
+
+Older versions remain installed. After installation, restart any PowerShell
+sessions using Az and verify from a fresh, non-administrator PowerShell:
+
+```powershell
+Get-Module -ListAvailable Az |
+    Sort-Object Version -Descending |
+    Select-Object Name, Version
+```
 
 ### Configure Windows Terminal Font
 
