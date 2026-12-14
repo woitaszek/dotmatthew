@@ -61,8 +61,15 @@ winget install --id astral-sh.uv -e --source winget --accept-package-agreements 
 # winget install --id Microsoft.PowerShell.Preview -e --source winget --accept-package-agreements --accept-source-agreements
 
 # Docker Desktop
-Write-Host "Installing Docker Desktop..." -ForegroundColor Yellow
-winget install --id Docker.DockerDesktop -e --source winget --accept-package-agreements --accept-source-agreements
+# Write-Host "Installing Docker Desktop..." -ForegroundColor Yellow
+# winget install --id Docker.DockerDesktop -e --source winget --accept-package-agreements --accept-source-agreements
+
+# Podman Desktop and native CLI
+Write-Host "Installing Podman Desktop..." -ForegroundColor Yellow
+winget install --id RedHat.Podman-Desktop -e --source winget --accept-package-agreements --accept-source-agreements
+
+Write-Host "Installing Podman..." -ForegroundColor Yellow
+winget install --id RedHat.Podman -e --source winget --accept-package-agreements --accept-source-agreements
 
 # Azure Developer CLI
 Write-Host "Installing Azure Developer CLI..." -ForegroundColor Yellow

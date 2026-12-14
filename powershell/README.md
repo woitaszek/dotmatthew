@@ -81,7 +81,7 @@ Install common development tools and productivity apps via winget (no admin requ
 
 This installs:
 
-- **Development**: GitHub CLI, VS Code Insiders, Python 3, PowerShell Preview, Docker Desktop, Azure Developer CLI
+- **Development**: GitHub CLI, VS Code Insiders, Python 3, PowerShell Preview, Podman Desktop and Podman CLI, Azure Developer CLI
 - **Security**: 1Password, 1Password CLI
 - **Productivity**: PowerToys, Pandoc
 
@@ -105,6 +105,82 @@ The script does not register repositories or change their trust settings. Module
 installation uses the existing PowerShellGet repository configuration. On managed
 computers, keep the company-provided sources rather than adding PSGallery to work
 around an installation error.
+
+### Configure Podman (Normal User)
+
+After Phase 4, complete any required restart and Ubuntu first-run setup, then
+restart VS Code and terminals to pick up the installed CLI. Run the following in
+your normal, non-administrator Windows PowerShell session, not in Phase 4.
+
+Check `podman machine list`. If no machine exists, create a rootless WSL2 machine:
+
+```powershell
+$env:CONTAINERS_MACHINE_PROVIDER = 'wsl'
+podman machine init --rootful=false --now
+```
+
+For an existing, stopped machine, use `podman machine start` instead. Do not
+recreate an existing machine or start it automatically from shell profiles.
+
+#### Connect Ubuntu to the same engine
+
+Install a native Linux remote client inside Ubuntu rather than a second engine:
+
+1. Check `command -v podman` and `podman --version` before installing anything.
+2. From the [Podman release](https://github.com/podman-container-tools/podman/releases)
+   matching the Windows CLI's `podman --version`, download
+   `podman-remote-static-linux_arm64.tar.gz` for `uname -m` = `aarch64`, or
+   `podman-remote-static-linux_amd64.tar.gz` for `x86_64`, plus `shasums`.
+3. In the download directory, verify the archive with
+   `sha256sum --check --ignore-missing shasums`. Stop if verification fails.
+   Extract the archive, then install its executable as `/usr/local/bin/podman`.
+   For ARM64:
+
+   ```bash
+   tar -xzf podman-remote-static-linux_arm64.tar.gz
+   sudo install -m 0755 bin/podman-remote-static-linux_arm64 /usr/local/bin/podman
+   ```
+
+   For x86-64, replace `arm64` with `amd64`. Do not overwrite an existing client
+   without first checking its version and installation method.
+
+With the Windows Podman machine running, configure the Ubuntu client:
+
+```bash
+ls -l /mnt/wsl/podman-sockets/podman-machine-default/podman-user.sock
+podman system connection add --default podman-machine-default unix:///mnt/wsl/podman-sockets/podman-machine-default/podman-user.sock
+```
+
+For an existing connection, inspect `podman system connection list` and use
+`podman system connection default podman-machine-default` if it already has the
+correct URI. The example assumes the default machine name and rootless mode;
+substitute the actual machine name if different.
+
+Your Ubuntu user needs write access to the socket. If access is denied, check its
+numeric owner/group and follow the
+[WSL connection guidance](https://podman-desktop.io/docs/podman/accessing-podman-from-another-wsl-instance).
+Do not make the socket world-writable or expose an unauthenticated TCP API.
+
+#### VS Code and verification
+
+Set these in VS Code User Settings (Settings Sync can carry them):
+
+```json
+{
+  "containers.containerClient": "com.microsoft.visualstudio.containers.podman",
+  "dev.containers.dockerPath": "podman"
+}
+```
+
+Set `containers.containerClient` in Remote Settings for Ubuntu as well. Use the
+native `podman` command; Docker aliases, Buildx, and Compose are not installed by
+this setup.
+
+Run `podman version`, `podman info`, and `podman images` in both Windows and Ubuntu.
+Both clients should reach the same server and image store. Test a representative
+`podman build` from a Windows checkout and an Ubuntu-native checkout, then run the
+result with `podman run --rm <image>`. Test source-directory bind mounts separately:
+the engine runs in a different WSL distribution.
 
 ### Updating Azure PowerShell (Admin)
 
